@@ -1,0 +1,33 @@
+/* Cancel page. Shares book.css (tokens, header, buttons); only the layout of
+   this one screen is here. */
+
+.bcancel{background:var(--paper);padding:clamp(40px,7vw,86px) 0 clamp(56px,9vw,110px);min-height:60vh}
+.bcancel-wrap{max-width:600px}
+.bcancel-state{display:block}
+
+.beyebrow{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--amber-ink);margin-bottom:14px}
+
+.bcancel-h{font-family:var(--display);font-weight:400;font-size:clamp(32px,4.6vw,46px);line-height:1.08;letter-spacing:-.01em;color:var(--ink);margin-bottom:16px}
+
+.bcancel-when{font-family:var(--display);font-size:clamp(20px,2.4vw,24px);line-height:1.25;color:var(--ink);margin-bottom:6px}
+
+.bcancel-sub{font-size:17px;line-height:1.55;color:var(--body);max-width:52ch}
+
+.bcancel-card{background:var(--paper-2);border:1px solid var(--rule);padding:22px 24px;margin:28px 0 0}
+.bcancel-card-h{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.bcancel-list{display:grid;gap:9px}
+.bcancel-list li{position:relative;padding-left:18px;font-size:15.5px;line-height:1.45;color:var(--body)}
+.bcancel-list li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;background:var(--amber)}
+
+.bcancel-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:28px}
+
+.bbtn-ink{background:var(--ink);color:var(--paper);border:1px solid var(--ink)}
+.bbtn-ink:hover{background:var(--paper);color:var(--ink)}
+
+.bform-status{margin-top:14px;font-size:14px;line-height:1.4;color:var(--muted);min-height:20px}
+.bform-status.is-error{color:#9B2C1B}
+
+@media (max-width:560px){
+  .bcancel-actions{flex-direction:column;align-items:stretch}
+  .bcancel-actions .bbtn{width:100%;text-align:center;justify-content:center}
+}

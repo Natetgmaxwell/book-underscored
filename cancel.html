@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cancel your consultation | Underscored</title>
+<meta name="theme-color" content="#060505">
+<link rel="icon" type="image/png" href="assets/underscored-favicon-512.png">
+<link rel="preload" href="assets/fonts/Newsreader-72.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/book.css">
+<link rel="stylesheet" href="assets/cancel.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="u" viewBox="0 0 433 507"><path fill="currentColor" d="M0 0H118V289.5A98.5 98.5 0 0 0 315 289.5V0H433V290.5A216.5 216.5 0 0 1 0 290.5Z"/></symbol>
+</svg>
+
+<header class="bhead">
+  <div class="bwrap bhead-row">
+    <a class="bbrand" href="https://underscored.au" aria-label="Underscored home">
+      <svg viewBox="0 0 433 507" width="20" height="24" aria-hidden="true" focusable="false"><use href="#u"/></svg>
+      <span>Underscored</span>
+    </a>
+    <span class="bhead-note">Consultation</span>
+    <a class="bhead-home" href="https://underscored.au">underscored.au</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="bcancel">
+    <div class="bwrap bcancel-wrap">
+
+      <!-- loading -->
+      <div id="loading" class="bcancel-state">
+        <p class="beyebrow">Consultation</p>
+        <h1 class="bcancel-h">Checking your link&hellip;</h1>
+        <p class="bcancel-sub">One moment.</p>
+      </div>
+
+      <!-- invalid / expired link -->
+      <div id="invalid" class="bcancel-state" hidden>
+        <p class="beyebrow">Consultation</p>
+        <h1 class="bcancel-h">That link doesn&rsquo;t work.</h1>
+        <p class="bcancel-sub">It may have been cut off by your email app, or the consultation was already removed. If you still need to change it, reply to the invite email and we&rsquo;ll sort it.</p>
+        <p class="bcancel-actions"><a class="bbtn bbtn-ghost" href="/">Back to booking</a></p>
+      </div>
+
+      <!-- confirm -->
+      <div id="confirm" class="bcancel-state" hidden>
+        <p class="beyebrow">Cancel</p>
+        <h1 class="bcancel-h">Cancel this consultation?</h1>
+        <p class="bcancel-when" id="when"></p>
+        <p class="bcancel-sub" id="what"></p>
+
+        <div class="bcancel-card">
+          <p class="bcancel-card-h">What happens next</p>
+          <ul class="bcancel-list">
+            <li>It comes off both calendars straight away.</li>
+            <li>You and Nathan both get an email confirming it.</li>
+            <li>The time opens up for someone else. You can rebook any time.</li>
+          </ul>
+        </div>
+
+        <p class="bcancel-actions">
+          <button class="bbtn bbtn-ink" id="doCancel" type="button">Yes, cancel it</button>
+          <a class="bbtn bbtn-ghost" href="/">No, keep my time</a>
+        </p>
+        <p class="bform-status" id="status" role="status"></p>
+      </div>
+
+      <!-- done -->
+      <div id="done" class="bcancel-state" hidden>
+        <p class="beyebrow">Cancelled</p>
+        <h1 class="bcancel-h">That&rsquo;s cancelled.</h1>
+        <p class="bcancel-when" id="doneWhen"></p>
+        <p class="bcancel-sub">It&rsquo;s off both calendars and we&rsquo;ve emailed you a confirmation. If you want a different time, the calendar is open.</p>
+        <p class="bcancel-actions"><a class="bbtn bbtn-amber" href="/">Pick another time</a></p>
+      </div>
+
+      <!-- already cancelled -->
+      <div id="already" class="bcancel-state" hidden>
+        <p class="beyebrow">Cancelled</p>
+        <h1 class="bcancel-h">Already cancelled.</h1>
+        <p class="bcancel-when" id="alreadyWhen"></p>
+        <p class="bcancel-sub">That time was cancelled earlier, so there&rsquo;s nothing to do.</p>
+        <p class="bcancel-actions"><a class="bbtn bbtn-amber" href="/">Pick another time</a></p>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<script src="assets/cancel.js" defer></script>
+</body>
+</html>
