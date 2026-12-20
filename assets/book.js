@@ -58,7 +58,10 @@
 
   // ---------- availability ----------
   async function loadAvailability(fresh = true) {
-    const res = await fetch(api('/availability.json'), { headers: { Accept: 'application/json' }, cache: fresh ? 'no-store' : 'default' });
+    // Send our own hold token so the server leaves our own hold out of "held" —
+    // otherwise the slot we just picked comes back hatched as "being booked".
+    const url = api('/availability.json') + '?holder=' + encodeURIComponent(state.holder);
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, cache: fresh ? 'no-store' : 'default' });
     if (!res.ok) throw new Error('Could not load times (' + res.status + ')');
     const d = await res.json();
     state.rules = d.rules;
@@ -316,6 +319,11 @@
       hint('That time is taken. Pick another.');
       return;
     }
+    // Move, don't stack: drop the previous hold before taking the new one, or
+    // every slot the booker clicks stays blocked for other people.
+    if (state.holdSlot && (state.holdSlot.start !== start || state.holdSlot.end !== end)) {
+      await releaseHold();
+    }
     // extend up to a free run's end on drag, capped 3h
     state.sel = { start, end };
     redraw();
@@ -484,23 +492,44 @@
   function clearDrag(col) { col.querySelectorAll('[data-drag]').forEach(x => x.remove()); }
 
   // ---------- Turnstile ----------
-  function turnstileToken() {
+  // The widget is rendered once on page load (not lazily at confirm time) so the
+  // human check is normally already solved by the time the booker clicks. That
+  // removes the "Human check failed" dead end at the worst possible moment.
+  const SITEKEY = '0x4AAAAAAG4WFSj_nTLwZ3-P'; // book.underscored.au widget
+  function renderTurnstile() {
+    if (!window.turnstile || state.turnstile !== null) return;
+    try {
+      state.turnstile = window.turnstile.render('#turnstile-box', {
+        sitekey: SITEKEY, appearance: 'interaction-only', execution: 'execute',
+        callback: t => { state.turnstileToken = t; },
+        'expired-callback': () => { state.turnstileToken = null; },
+        'error-callback': () => { state.turnstileToken = null; },
+      });
+      window.turnstile.execute(state.turnstile);
+    } catch { /* retried on confirm */ }
+  }
+
+  function solveTurnstile() {
     return new Promise((resolve, reject) => {
-      const sitekey = '0x4AAAAAAG4WFSj_nTLwZ3-P'; // book.underscored.au widget
-      if (!window.turnstile || !sitekey) return reject(new Error('Human check did not load. Refresh and try again.'));
+      if (!window.turnstile) return reject(new Error('Human check did not load. Refresh and try again.'));
+      if (state.turnstileToken) return resolve(state.turnstileToken);
+      renderTurnstile();
+      let done = false;
+      const finish = (fn, arg) => { if (done) return; done = true; fn(arg); };
       try {
-        if (state.turnstile === null) {
-          state.turnstile = window.turnstile.render('#turnstile-box', {
-            sitekey, appearance: 'interaction-only', execution: 'execute',
-            callback: t => { state.turnstileToken = t; resolve(t); },
-            'error-callback': () => reject(new Error('Human check failed. Try again.')),
-            'expired-callback': () => { state.turnstileToken = null; },
-          });
-        }
-        window.turnstile.execute(state.turnstile);
-      } catch (err) { reject(err); }
+        if (state.turnstile === null) return reject(new Error('Human check could not start. Refresh and try again.'));
+        window.turnstile.reset(state.turnstile);
+        const prev = state.turnstileToken;
+        const t = setInterval(() => {
+          if (state.turnstileToken && state.turnstileToken !== prev) { clearInterval(t); finish(resolve, state.turnstileToken); }
+        }, 250);
+        window.turnstile.execute(state.turnstile, { action: 'book' });
+        // Invisible widgets usually resolve in under 2s; don't hang the form.
+        setTimeout(() => { clearInterval(t); finish(reject, new Error('Human check timed out. Try again.')); }, 15000);
+      } catch (err) { finish(reject, err); }
     });
   }
+
 
   // ---------- submit ----------
   $('form').addEventListener('submit', async (e) => {
@@ -516,7 +545,7 @@
     $('confirm').disabled = true;
     setStatus('Booking…', false);
     let token;
-    try { token = await turnstileToken(); }
+    try { token = await solveTurnstile(); }
     catch (err) { $('confirm').disabled = false; setStatus(err.message, true); return; }
 
     const note = [workflow && `Workflow: ${workflow}`, company && `Company: ${company}`].filter(Boolean).join('\n') || 'Consultation';
@@ -556,6 +585,7 @@
       }
       setStatus(err.message || 'Something went wrong. Try again.', true);
       $('confirm').disabled = false;
+      state.turnstileToken = null;
       if (state.turnstile !== null && window.turnstile) window.turnstile.reset(state.turnstile);
     }
   });
@@ -593,6 +623,8 @@
       state.config = cfg;
     } catch { state.config = {}; }
     await loadAvailability(false);
+    // Solve the human check up front so confirming is never blocked on it.
+    renderTurnstile();
     // background refresh so a slot someone else took disappears within seconds
     state.pollTimer = setInterval(async () => {
       if ($('done').hidden === false) return;
