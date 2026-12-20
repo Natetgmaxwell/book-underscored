@@ -501,9 +501,9 @@
     try {
       state.turnstile = window.turnstile.render('#turnstile-box', {
         sitekey: SITEKEY, appearance: 'interaction-only', execution: 'execute',
-        callback: t => { state.turnstileToken = t; },
-        'expired-callback': () => { state.turnstileToken = null; },
-        'error-callback': () => { state.turnstileToken = null; },
+        callback: t => { state.turnstileToken = t; state.turnstileAt = Date.now(); },
+        'expired-callback': () => { state.turnstileToken = null; state.turnstileAt = 0; },
+        'error-callback': () => { state.turnstileToken = null; state.turnstileAt = 0; },
       });
       window.turnstile.execute(state.turnstile);
     } catch { /* retried on confirm */ }
@@ -512,7 +512,10 @@
   function solveTurnstile() {
     return new Promise((resolve, reject) => {
       if (!window.turnstile) return reject(new Error('Human check did not load. Refresh and try again.'));
-      if (state.turnstileToken) return resolve(state.turnstileToken);
+      // A pre-solved token is only good for ~5 min and is single-use, so a token
+      // from page load is stale by the time a slow booker clicks confirm.
+      const fresh = state.turnstileToken && Date.now() - (state.turnstileAt || 0) < 240_000;
+      if (fresh) return resolve(state.turnstileToken);
       renderTurnstile();
       let done = false;
       const finish = (fn, arg) => { if (done) return; done = true; fn(arg); };
@@ -544,9 +547,11 @@
 
     $('confirm').disabled = true;
     setStatus('Booking…', false);
-    let token;
-    try { token = await solveTurnstile(); }
-    catch (err) { $('confirm').disabled = false; setStatus(err.message, true); return; }
+    // Turnstile is best-effort: if it can't be solved we still submit, and the
+    // server decides using its own proof (a live hold on this slot + rate limit).
+    // A flaky bot check must never be the reason a real customer can't book.
+    let token = null;
+    try { token = await solveTurnstile(); } catch { token = null; }
 
     const note = [workflow && `Workflow: ${workflow}`, company && `Company: ${company}`].filter(Boolean).join('\n') || 'Consultation';
     const s = state.sel;
