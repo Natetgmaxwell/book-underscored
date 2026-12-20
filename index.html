@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a consultation | Underscored</title>
+<meta name="description" content="Pick a time for a 30-minute consultation with Underscored. One workflow, looked at properly.">
+<meta name="theme-color" content="#060505">
+<link rel="icon" type="image/png" href="assets/underscored-favicon-512.png">
+<link rel="preload" href="assets/fonts/Newsreader-72.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/book.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="u" viewBox="0 0 433 507"><path fill="currentColor" d="M0 0H118V289.5A98.5 98.5 0 0 0 315 289.5V0H433V290.5A216.5 216.5 0 0 1 0 290.5Z"/></symbol>
+</svg>
+
+<header class="bhead">
+  <div class="bwrap bhead-row">
+    <a class="bbrand" href="https://underscored.au" aria-label="Underscored home">
+      <svg viewBox="0 0 433 507" width="20" height="24" aria-hidden="true" focusable="false"><use href="#u"/></svg>
+      <span>Underscored</span>
+    </a>
+    <span class="bhead-note">30 minutes &middot; no cost &middot; no obligation</span>
+    <a class="bhead-home" href="https://underscored.au">underscored.au</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="bhero">
+    <div class="bwrap bhero-grid">
+      <div class="bhero-copy">
+        <p class="beyebrow">Consultation</p>
+        <h1>Pick a time.<br>Bring one workflow.</h1>
+        <p class="blede">Thirty minutes, free. We look at one process that is costing your team time and work out where it actually starts. You leave with something you can act on, whether or not we work together.</p>
+        <ul class="bfacts">
+          <li><b>30 minutes</b><span>One call, straight to the point.</span></li>
+          <li><b>One click, held for you</b><span>Your time is locked the moment you pick it.</span></li>
+          <li><b>No cost, no lock-in</b><span>A conversation. Not a proposal.</span></li>
+        </ul>
+      </div>
+      <div class="bhero-panel">
+        <div class="bpanel-top">
+          <span class="bdot" aria-hidden="true"></span>
+          <span>Next available</span>
+        </div>
+        <div class="bnext-time" id="nextTime">&nbsp;</div>
+        <div class="bnext-sub" id="nextSub">Loading times&hellip;</div>
+        <button class="bbtn bbtn-amber" id="jump" type="button" disabled>Take this time</button>
+        <p class="bpanel-foot">Or pick your own below.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bbody" id="booking" aria-label="Booking">
+    <div class="bwrap">
+
+      <ol class="bsteps" aria-label="How it works">
+        <li class="bstep is-active" id="step1">
+          <span class="bstep-n">01</span>
+          <div><b>Pick a time</b><small>Click a free block. It is held for you for two minutes while you type.</small></div>
+        </li>
+        <li class="bstep" id="step2">
+          <span class="bstep-n">02</span>
+          <div><b>Tell us who you are</b><small>Name, work email, and one line about the workflow.</small></div>
+        </li>
+        <li class="bstep" id="step3">
+          <span class="bstep-n">03</span>
+          <div><b>Done</b><small>An invite lands in your inbox. We show up.</small></div>
+        </li>
+      </ol>
+
+      <div class="bgrid">
+        <div class="bcal" id="cal">
+          <div class="bcal-head">
+            <button class="bcal-nav" id="prevWeek" type="button" aria-label="Previous week">&larr;</button>
+            <div>
+              <h2 class="bcal-title" id="calTitle">This week</h2>
+              <p class="bcal-sub" id="calSub">Loading&hellip;</p>
+            </div>
+            <button class="bcal-nav" id="nextWeek" type="button" aria-label="Next week">&rarr;</button>
+          </div>
+
+          <div class="bcal-legend">
+            <span><i class="lg free"></i> Free</span>
+            <span><i class="lg busy"></i> Busy</span>
+            <span><i class="lg held"></i> Being booked</span>
+            <span><i class="lg sel"></i> Yours</span>
+          </div>
+
+          <div class="bweek" id="week" role="grid" aria-label="Available times"></div>
+
+          <div class="bmobile-day" id="mobileDay">
+            <div class="bmobile-nav">
+              <button class="bcal-nav" id="prevDay" type="button" aria-label="Previous day">&larr;</button>
+              <span id="dayTitle">&nbsp;</span>
+              <button class="bcal-nav" id="nextDay" type="button" aria-label="Next day">&rarr;</button>
+            </div>
+            <div class="bmobile-slots" id="daySlots"></div>
+          </div>
+
+          <p class="bcal-foot" id="calHint">Click a free block to pick it. Drag down to make it longer.</p>
+        </div>
+
+        <aside class="bside">
+          <div class="bsummary" id="summary" aria-live="polite">
+            <p class="bsum-kicker">Your consultation</p>
+            <div class="bsum-when" id="sumWhen">Pick a time on the left</div>
+            <div class="bsum-meta" id="sumMeta">30 minutes &middot; online or phone</div>
+            <div class="bsum-hold" id="holdNote" hidden></div>
+            <div class="bsum-rule"></div>
+            <div class="bsum-line"><span>With</span><b>Underscored</b></div>
+            <div class="bsum-line"><span>Cost</span><b>A$0</b></div>
+            <div class="bsum-line"><span>Your time zone</span><b id="tzLabel">Brisbane</b></div>
+          </div>
+
+          <form class="bform" id="form" novalidate>
+            <div class="bfield">
+              <label for="fname">Name</label>
+              <input id="fname" name="name" type="text" autocomplete="name" placeholder="Jane Smith" required>
+            </div>
+            <div class="bfield">
+              <label for="femail">Work email</label>
+              <input id="femail" name="email" type="email" autocomplete="email" placeholder="jane@company.com.au" required>
+            </div>
+            <div class="bfield">
+              <label for="fcompany">Company</label>
+              <input id="fcompany" name="company" type="text" autocomplete="organization" placeholder="Company name">
+            </div>
+            <div class="bfield">
+              <label for="fworkflow">One workflow that costs you time <span class="opt">optional</span></label>
+              <textarea id="fworkflow" name="workflow" rows="2" placeholder="e.g. Every new client quote goes through three spreadsheets before anyone can price it."></textarea>
+            </div>
+            <button class="bbtn bbtn-amber bbtn-wide" id="confirm" type="submit" disabled>Confirm this time</button>
+            <p class="bform-foot" id="formFoot">Pick a time above and the button wakes up.</p>
+            <p class="bform-status" id="status" role="status"></p>
+            <div id="turnstile-box" hidden></div>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="bdone" id="done" hidden>
+    <div class="bwrap">
+      <p class="beyebrow">Booked</p>
+      <h2 class="bdone-h">You're in.</h2>
+      <p class="bdone-sub" id="doneWhen"></p>
+      <div class="bdone-card">
+        <div class="bdone-row"><span>Invite</span><b id="doneEmail"></b></div>
+        <div class="bdone-row"><span>Length</span><b id="doneLen"></b></div>
+        <div class="bdone-row"><span>Where</span><b>We send a meeting link with the invite.</b></div>
+      </div>
+      <p class="bdone-note" id="doneNote">Something changed? Reply to the invite or email us. The time is held in our calendar now.</p>
+      <button class="bbtn bbtn-ghost" id="again" type="button">Book another time</button>
+    </div>
+  </section>
+</main>
+
+<footer class="bfoot">
+  <div class="bwrap bfoot-row">
+    <span class="bfoot-brand"><svg viewBox="0 0 433 507" width="16" height="19" aria-hidden="true"><use href="#u"/></svg> Underscored</span>
+    <span>Underscored Pty Ltd &middot; ACN 704 764 018 &middot; ABN 56 704 764 018</span>
+    <span>book.underscored.au</span>
+  </div>
+</footer>
+
+<script src="assets/book.js" defer></script>
+</body>
+</html>
