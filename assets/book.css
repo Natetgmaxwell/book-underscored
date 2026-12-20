@@ -61,6 +61,16 @@ input,textarea{font:inherit;color:inherit}
 .bfacts b{font-size:16px;font-weight:700}
 .bfacts span{font-size:14.5px;color:var(--muted);line-height:1.4}
 
+/* what you leave with */
+.bleave{padding-top:clamp(32px,4vw,52px);margin-top:clamp(32px,4vw,52px);border-top:1px solid var(--rule)}
+.bleave-h{font-family:var(--display);font-weight:400;font-size:clamp(26px,2.6vw,34px);line-height:1.1;letter-spacing:-.02em}
+.bleave-sub{font-size:15px;color:var(--muted);margin-top:8px;max-width:52ch}
+.bleave-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.5vw,32px);margin-top:clamp(20px,2.5vw,30px);border-top:1px solid var(--rule);padding-top:22px}
+@media(max-width:760px){.bleave-list{grid-template-columns:1fr;gap:16px}}
+.bleave-list li{display:grid;gap:5px}
+.bleave-list b{font-size:16px;font-weight:700;line-height:1.3}
+.bleave-list span{font-size:14.5px;color:var(--muted);line-height:1.45}
+
 /* next-available panel */
 .bhero-panel{background:var(--ink);color:var(--paper);padding:30px 28px 26px;position:relative;box-shadow:var(--shadow-warm)}
 .bhero-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--amber)}

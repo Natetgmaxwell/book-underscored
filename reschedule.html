@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Move your consultation | Underscored</title>
+<meta name="theme-color" content="#060505">
+<link rel="icon" type="image/png" href="assets/underscored-favicon-512.png">
+<link rel="preload" href="assets/fonts/Newsreader-72.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/book.css">
+<link rel="stylesheet" href="assets/reschedule.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="u" viewBox="0 0 433 507"><path fill="currentColor" d="M0 0H118V289.5A98.5 98.5 0 0 0 315 289.5V0H433V290.5A216.5 216.5 0 0 1 0 290.5Z"/></symbol>
+</svg>
+
+<header class="bhead">
+  <div class="bwrap bhead-row">
+    <a class="bbrand" href="https://underscored.au" aria-label="Underscored home">
+      <svg viewBox="0 0 433 507" width="20" height="24" aria-hidden="true" focusable="false"><use href="#u"/></svg>
+      <span>Underscored</span>
+    </a>
+    <span class="bhead-note">Consultation</span>
+    <a class="bhead-home" href="https://underscored.au">underscored.au</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="bcancel">
+    <div class="bwrap bcancel-wrap">
+
+      <div id="loading" class="bcancel-state">
+        <p class="beyebrow">Consultation</p>
+        <h1 class="bcancel-h">Finding your booking&hellip;</h1>
+        <p class="bcancel-sub">One moment.</p>
+      </div>
+
+      <div id="invalid" class="bcancel-state" hidden>
+        <p class="beyebrow">Consultation</p>
+        <h1 class="bcancel-h">That link doesn&rsquo;t work</h1>
+        <p class="bcancel-sub">Copy the whole link from the invite email, or reply to it and we&rsquo;ll move it for you.</p>
+      </div>
+
+      <div id="pick" class="bcancel-state" hidden>
+        <p class="beyebrow">Move your consultation</p>
+        <h1 class="bcancel-h">Pick a new time</h1>
+        <p class="bcancel-sub" id="currentWhen"></p>
+
+        <div class="resched-grid" id="reschedGrid" role="grid" aria-label="Available times"></div>
+
+        <p class="bform-status" id="status" role="status" aria-live="polite"></p>
+
+        <div class="resched-actions">
+          <button type="button" class="resched-confirm" id="doMove" disabled>Move to this time</button>
+          <a class="resched-keep" id="keepLink" href="#">Keep the original time</a>
+        </div>
+      </div>
+
+      <div id="done" class="bcancel-state" hidden>
+        <p class="beyebrow">Moved</p>
+        <h1 class="bcancel-h">Your consultation is moved</h1>
+        <p class="bcancel-sub" id="doneWhen"></p>
+        <p class="bcancel-sub">Both of us get a fresh invite. The old one is cancelled.</p>
+        <p class="bform-status" id="doneStatus"></p>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<script src="assets/reschedule.js"></script>
+</body>
+</html>

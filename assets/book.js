@@ -18,6 +18,20 @@
 
   const API = 'https://cal.nateterrence.net';
   const api = (p) => API + p;
+
+  // Funnel beacon: tells us where people drop off. Fire-and-forget by design —
+  // a lost metric must never interrupt a booking, so every error is swallowed.
+  const once = new Set();
+  function beacon(event) {
+    if (once.has(event)) return;
+    once.add(event);
+    try {
+      const body = JSON.stringify({ event });
+      if (navigator.sendBeacon) navigator.sendBeacon(api('/api/beacon'), new Blob([body], { type: 'application/json' }));
+      else fetch(api('/api/beacon'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+    } catch { /* never let a metric break the page */ }
+  }
+  beacon('page_view');
   const $ = id => document.getElementById(id);
   const state = {
     rules: null,
@@ -285,7 +299,7 @@
       if (!free) { b.classList.add(fromBusy(k, m) ? 'is-busy' : 'is-held'); b.disabled = true; }
       else if (held) { b.classList.add('is-held'); b.disabled = true; }
       if (state.sel && brisDateKey(state.sel.start) === k && brisMinutes(state.sel.start) === m) b.classList.add('is-sel');
-      b.addEventListener('click', () => pick(k, m, m + SLOT));
+      b.addEventListener('click', () => { beacon('slot_selected'); pick(k, m, m + SLOT); });
       slots.append(b);
     }
   }
@@ -535,6 +549,9 @@
 
 
   // ---------- submit ----------
+  const formEl = $('form');
+  if (formEl) formEl.addEventListener('focusin', () => beacon('form_started'), { once: true });
+
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!state.sel || !state.holdSlot) return;

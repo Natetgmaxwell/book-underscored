@@ -1,0 +1,90 @@
+/* Reschedule page. Reuses the cancel page's shell (.bcancel, .bcancel-state)
+ * so the two links feel like one product; only the grid and actions are new. */
+
+.resched-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 22px 0 18px;
+}
+
+.resched-day {
+  grid-column: 1 / -1;
+  margin: 10px 0 2px;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--amber-ink, #6E4A00);
+}
+
+.resched-slot {
+  appearance: none;
+  border: 1px solid rgba(6, 5, 5, .22);
+  border-radius: 2px;
+  background: transparent;
+  padding: 11px 8px;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--ink, #060505);
+  cursor: pointer;
+  transition: border-color .12s ease, background .12s ease;
+}
+
+.resched-slot:hover { border-color: var(--ink, #060505); }
+
+.resched-slot.is-picked {
+  background: var(--ink, #060505);
+  border-color: var(--ink, #060505);
+  color: var(--paper, #F9EBD6);
+}
+
+.resched-empty {
+  grid-column: 1 / -1;
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-size: 14px;
+  color: rgba(6, 5, 5, .68);
+}
+
+.resched-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.resched-confirm {
+  appearance: none;
+  border: 1px solid var(--ink, #060505);
+  border-radius: 2px;
+  background: var(--ink, #060505);
+  color: var(--paper, #F9EBD6);
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 13px 22px;
+  cursor: pointer;
+}
+
+.resched-confirm:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+
+.resched-keep {
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--amber-ink, #6E4A00);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+}
+
+@media (max-width: 520px) {
+  .resched-grid { grid-template-columns: repeat(3, 1fr); }
+  .resched-actions { flex-direction: column; align-items: stretch; }
+  .resched-confirm { width: 100%; }
+}
