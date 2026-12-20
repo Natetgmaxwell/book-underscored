@@ -16,7 +16,7 @@
   const ROW_H = 24;            // px per 30-min row → 48px/hour
   const TZ = 'Australia/Brisbane';
 
-  const API = 'https://cal.nateterrence.net'; // locked booking engine (same Worker as cal)
+  const API = 'https://cal.nateterrence.net';
   const api = (p) => API + p;
   const $ = id => document.getElementById(id);
   const state = {
@@ -70,15 +70,13 @@
   }
 
   function initWeek() {
-    const keys = weekKeys();
-    state.weekStart = keys[0];
+    // A rolling 7-day window that opens on the first day with free time (or
+    // today, if today still has slots). Fixed Monday–Sunday weeks look empty on
+    // a Sunday — the whole grid is past.
     const today = brisDateKey(Date.now());
-    // start on the week containing the first free slot, or today's week
     const firstFree = state.free.length ? brisDateKey(state.free[0].start) : today;
-    const fw = weekStartKey(firstFree);
-    state.weekStart = keys.includes(fw) ? fw : keys[0];
-    state.dayIdx = daysOfWeek(state.weekStart).findIndex(k => k === firstFree);
-    if (state.dayIdx < 0) state.dayIdx = 0;
+    state.weekStart = firstFree < today ? today : firstFree;
+    state.dayIdx = 0;
   }
 
   const addDaysKey = (key, n) => {
@@ -91,13 +89,17 @@
     return addDaysKey(key, -dow);
   }
   const daysOfWeek = (weekKey) => [0, 1, 2, 3, 4, 5, 6].map(i => addDaysKey(weekKey, i));
-  const weekKeys = () => {
+  // Rolling windows: each is 7 days from the first window start.
+  const firstWindowStart = () => {
     const today = brisDateKey(Date.now());
+    const firstFree = state.free.length ? brisDateKey(state.free[0].start) : today;
+    return firstFree < today ? today : firstFree;
+  };
+  const weekKeys = () => {
     const last = state.free.length ? brisDateKey(state.free[state.free.length - 1].end - 1) : brisDateKey(Date.now() + 21 * DAY);
     const out = [];
-    let k = weekStartKey(today);
-    while (k <= last) { out.push(k); k = addDaysKey(k, 7); }
-    return out;
+    for (let k = firstWindowStart(); k <= last; k = addDaysKey(k, 7)) out.push(k);
+    return out.length ? out : [firstWindowStart()];
   };
 
   function isBusy(k, a, b) {
@@ -149,8 +151,8 @@
     state.weekStart = weeks.includes(state.weekStart) ? state.weekStart : weeks[0];
     const w = state.weekStart;
     const today = brisDateKey(Date.now());
-    const isThis = w === weekStartKey(today);
-    $('calTitle').textContent = isThis ? 'This week' : `${fmtDay(dayStartMs(w))} – ${fmtDay(dayStartMs(addDaysKey(w, 6)))}`;
+    const isThis = w === firstWindowStart();
+    $('calTitle').textContent = isThis ? 'Next 7 days' : `${fmtDay(dayStartMs(w))} – ${fmtDay(dayStartMs(addDaysKey(w, 6)))}`;
     const i = weeks.indexOf(w);
     $('prevWeek').disabled = i <= 0;
     $('nextWeek').disabled = i >= weeks.length - 1;
@@ -161,7 +163,7 @@
   function renderWeek() {
     const week = $('week');
     week.innerHTML = '';
-    const days = daysOfWeek(state.weekStart);
+    const days = [0,1,2,3,4,5,6].map(i => addDaysKey(state.weekStart, i));
     const today = brisDateKey(Date.now());
 
     const corner = document.createElement('div');
@@ -263,7 +265,7 @@
   }
 
   function renderMobile() {
-    const days = daysOfWeek(state.weekStart);
+    const days = [0,1,2,3,4,5,6].map(i => addDaysKey(state.weekStart, i));
     const k = days[state.dayIdx] || days[0];
     $('dayTitle').textContent = fmtDayLong(dayStartMs(k));
     $('prevDay').disabled = state.weekStart === weekKeys()[0] && state.dayIdx === 0;
@@ -298,8 +300,9 @@
     btn.disabled = false;
     btn.onclick = () => {
       // jump to its week, pick it (with the drag flow: 30 min)
-      state.weekStart = weekStartKey(brisDateKey(s));
-      state.dayIdx = daysOfWeek(state.weekStart).indexOf(brisDateKey(s));
+      state.weekStart = firstWindowStart();
+      state.dayIdx = [0,1,2,3,4,5,6].map(i => addDaysKey(state.weekStart, i)).indexOf(brisDateKey(s));
+      if (state.dayIdx < 0) { state.weekStart = weekKeys().find(w => brisDateKey(s) >= w && brisDateKey(s) <= addDaysKey(w, 6)) || firstWindowStart(); state.dayIdx = [0,1,2,3,4,5,6].map(i => addDaysKey(state.weekStart, i)).indexOf(brisDateKey(s)); }
       pick(brisDateKey(s), brisMinutes(s), brisMinutes(s) + SLOT);
       $('booking').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
@@ -416,7 +419,7 @@
   let drag = null;
   const yToMin = (col, clientY) => {
     const r = col.getBoundingClientRect();
-    const days = daysOfWeek(state.weekStart);
+    const days = [0,1,2,3,4,5,6].map(i => addDaysKey(state.weekStart, i));
     let lo = 24 * 60, hi = 0; days.forEach(k => { const w = windowFor(k); lo = Math.min(lo, w.lo); hi = Math.max(hi, w.hi); });
     const frac = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
     return lo + frac * (hi - lo);
@@ -471,7 +474,7 @@
   function showDragBlock(col, a, b) {
     const el = document.createElement('div');
     el.className = 'bcol-drag';
-    const days = daysOfWeek(state.weekStart);
+    const days = [0,1,2,3,4,5,6].map(i => addDaysKey(state.weekStart, i));
     let lo = 24 * 60, hi = 0; days.forEach(k => { const w = windowFor(k); lo = Math.min(lo, w.lo); hi = Math.max(hi, w.hi); });
     el.style.top = ((a - lo) / SLOT * ROW_H) + 'px';
     el.style.height = ((b - a) / SLOT * ROW_H) + 'px';
